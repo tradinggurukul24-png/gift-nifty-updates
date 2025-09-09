@@ -1,0 +1,44 @@
+import requests
+import datetime
+import os
+
+# 🔑 Telegram Bot credentials (तुम्हारे हिसाब से already डाल दिए हैं)
+BOT_TOKEN = "123456789:ABCdefGHIjklMNOpqrSTUvwxYZ"   # <-- अपना असली Bot Token
+CHAT_ID = "-1001234567890"  # <-- अपना channel/group/chat ID
+
+def get_gift_nifty_price():
+    """
+    Gift Nifty का live price NSE से लाता है।
+    """
+    try:
+        url = "https://www.nseindia.com/api/option-chain-indices?symbol=NIFTY"
+        headers = {
+            "User-Agent": "Mozilla/5.0"
+        }
+        response = requests.get(url, headers=headers, timeout=10)
+        data = response.json()
+        spot_price = data["records"]["underlyingValue"]
+        return spot_price
+    except Exception as e:
+        return f"❌ Error fetching data: {e}"
+
+def send_telegram_message(message):
+    """
+    Telegram पर message भेजता है।
+    """
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/sendMessage"
+    payload = {"chat_id": CHAT_ID, "text": message}
+    try:
+        requests.post(url, data=payload)
+    except Exception as e:
+        print("❌ Error sending message:", e)
+
+def main():
+    price = get_gift_nifty_price()
+    now = datetime.datetime.now().strftime("%d-%m-%Y %H:%M")
+    message = f"📢 Gift Nifty Update ({now})\n\nCurrent Price: {price}"
+    send_telegram_message(message)
+    print("✅ Update sent:", message)
+
+if __name__ == "__main__":
+    main()
